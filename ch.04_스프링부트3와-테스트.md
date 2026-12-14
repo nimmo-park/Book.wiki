@@ -37,4 +37,11 @@ assertThan(savedMenu.getPrice()).isEqualTo(price);
 - 사용 방버이 단순, 테스트 코드 작성 시간이 적음
 - 자동 실행, 자체 결과를 확인하고 즉각적인 피드백을 제공한다.
 
-
+## 스프링 부트 스타터 테스트 목록
+- JUnit : 자바 프로그래밍 언어용 단위 테스트 프레임워크
+- Spring Test & Spring Boot Test : 스프링 부트 애플리케이션을 위한 통합 테스트 지원
+- AssertJ : 검증문인 어설션을 작성하는 데 사용되는 라이브러리
+- Hamcrest : 표현식을 이해하기 쉽게 만드는 데 사용되는 Matcher 라이브러리
+- Mockito : 테스트에 사용할 가짜 객체인 목 객체를 쉽게 만들고, 관리하고, 검증 할 수 있게 지원하는 테스트 프레임워크
+- JSONassert : JSON용 어설션 라이브러리
+- JsonPath : JSON 데이터에서 특정 데이터를 선택하고 검색하기 위한 라이브러리
