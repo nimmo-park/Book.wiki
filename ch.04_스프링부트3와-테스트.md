@@ -45,3 +45,129 @@ assertThan(savedMenu.getPrice()).isEqualTo(price);
 - Mockito : 테스트에 사용할 가짜 객체인 목 객체를 쉽게 만들고, 관리하고, 검증 할 수 있게 지원하는 테스트 프레임워크
 - JSONassert : JSON용 어설션 라이브러리
 - JsonPath : JSON 데이터에서 특정 데이터를 선택하고 검색하기 위한 라이브러리
+
+## 값이 같은지 확인하는 JUnit 코드 예시
+```java
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+public class JUnitTest {
+    @DisplayName("1+2는 3이다") //테스트 이름
+    @Test //테스트 메소드
+    public void junitTest() {
+        int a = 1;
+        int b = 2;
+        int sum  = 3;
+
+        Assertions.assertEquals(sum,a+b);
+
+    }
+}
+```
+
+## 값이 틀려서 실패하는 경우의 케이스
+``` java
+    @DisplayName("1+3는 4이다.")
+    @Test
+    public void junitFailedTest() {
+        int a = 1;
+        int b = 3;
+        int sum  = 3;
+        Assertions.assertEquals(sum,a+b);
+    }
+```
+
+## JUnit Cycle 예제
+``` java
+import org.junit.jupiter.api.*;
+
+public class JUnitCycleTest {
+    @BeforeAll //전체 테스트를 시작하기 전에 1회 실행하므로 메서드는 static으로 선언
+    static void beforeAll(){
+        System.out.println("@Before All");
+    }
+
+    @BeforeEach //테스트 케이스를 시작하기 전마다 실행
+    public void beforeEach(){
+        System.out.println("@BeforeEach");
+    }
+
+    @Test
+    public void test1(){
+        System.out.println("test 1");
+    }
+
+    @Test
+    public void test2(){
+        System.out.println("test 2");
+    }
+
+    @Test
+    public void test3(){
+        System.out.println("test 3");
+    }
+
+    @AfterAll //전체 테스트를 마치고 종료하기 전에 1회 실행하므로 메서드는 static으로 선언
+    static void afterAll(){
+        System.out.println("@After All");
+    }
+
+    @AfterEach //테스트 케이스를 종료하기 저남다 실행
+    public void afterEach(){
+        System.out.println("@After Each");
+    }
+
+}
+
+```
+
+## @BeforeAll 애너테이션
+- 전체 테스트를 시작하기 전에 처음으로 한번만 실행, 
+- 예를들면 데이터베이스를 연결해야하거나, 테스트 환경을 초기화 할 때 사용, 
+- 전체 테스트 실행주기에서 한 번만 호출되어야하기 때문에 메서드를 static으로 선언해서 사용한다.
+
+## @BeforeEach 애너테이션
+- 테스트 케이스를 시작하기 전에 매번 실행합니다.
+- 예를들면, 테스트 메서드에서 사용하는 객체를 초기화하거나 테스트에 필요한 갑슬 미리 넣을 때 사용.
+- 각 인스턴스에 대해 메서드를 호출해야 하므로 메서드는 static이 아니어야한다.
+
+## @AfterAll 애너테이션
+- 전체 테스트를 마치고 종료하기 전에 한번만 실행
+- 예를들면, 데이터베이스 연결을 종료할땐, 공통적으로 사용하는 자원을 해제할 때 사용.
+- 전체 테스트 실행 주기에서 한번만 호출 되어야하므로 메서드를 static으로 선언해야한다.
+
+## @AfterEach 애너테이션
+- 각 테스트 케이스를 종료하기 전 매번 실행한다.
+- 예를들면, 테스트 이후에 특정 데이터를 삭제 해야 하는 경우 사용한다.
+- @BeforeEach 애너테이션과 마찬가지로 메서드는 static이 아니어야합니다.
+
+## 애너테이션 중심으로 JUnit의 실행 흐름을 살펴보면, @BeforeEach부터 @AfterEach까지 테스트 개수만큼 반복된 결과물을 볼 수 있다.
+
+
+## 마크다운 테이블 항목 생성방법 예시
+| 항목 | 설명 | 가격 |
+| :--- | :---: | ---: |
+| 왼쪽 정렬 | 가운데 정렬 | 오른쪽 정렬 |
+| 기본 기능 | 지원됨 | 무료 |
+
+## JUnit 참고 메서드
+| 메서드 이름 | 설명 | 
+| :--- | :--- |
+| isEqualTo(A) | A 값 같은지 검증 | 
+| isNotEqualTo(A) | A 값 다른지 검증 | 
+| contains(A) | A 값을 포함하는지 검증 | 
+| doesNotContains(A) | A 값을 포함하지 않는지 검증 | 
+| startsWith(A) | 접두사가 A인지 검증 | 
+| endWith(A) | 접미사가 A인지 검증 | 
+| isEmpty() | 비어 있는 값인지 검증 | 
+| isNotEmpty() | 비어 있는 값이 아닌지 검증 | 
+| isPositive() | 양수인지 검증 | 
+| isNegative() | 음수인지 검증 | 
+| isGreaterThan(1) | 1보다 큰 값인지 검증 | 
+| isLessThan(1) | 1보다 작은 값인지 검증 | 
+
+
+
+
+
