@@ -197,14 +197,11 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MockMvcBuilder;
-import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.http.RequestEntity.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -222,12 +219,12 @@ class TestControllerTest {
     private MemberRepository memberRepository;
 
     @BeforeEach //테스트 실행 전 실행하는 메서드
-    public void mockMvcSetup(){
+    public void mockMvcSetup() {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
     }
 
     @AfterEach //테스트 실행 후 실행하는 메서드
-    public void cleanup(){
+    public void cleanup() {
         memberRepository.deleteAll();
     }
 
@@ -237,19 +234,22 @@ class TestControllerTest {
         //given
         final String url = "/test";
 
-        Member savedMember = memberRepository.save(new Member(1L,"홍길동"));
+        Member savedMember = memberRepository.save(new Member(1L, "홍길동"));
 
         //when
         //final ResultActions result = mockMvc.perform(get(url).accpet(MediaType.APPLICATION_JSON));
 
-        final ResultActions result = mockMvc.perform((RequestBuilder) get(url).accept(MediaType.APPLICATION_JSON));
+        final ResultActions result = mockMvc.perform(get(url) // 1
+                .accept(MediaType.APPLICATION_JSON)); // 2
 
         // then
-        result.andExpect(status().isOk())
-                .andExpect(jsonPath("[0].id").value(savedMember.getId()))
-                .andExpect(jsonPath("[0].name").value(savedMember.getName()));
+        result
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(savedMember.getId()))
+                .andExpect(jsonPath("$[0].name").value(savedMember.getName()));
     }
 }
+
 
 ```
 
