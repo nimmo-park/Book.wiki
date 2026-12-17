@@ -260,3 +260,132 @@ class TestControllerTest {
 | Given | 멤버를 저장한다. | 
 | When | 멤버리스트를 조회하는 API를 호출한다. | 
 | Then | 응답 코드가 200 OK이고, 반환받은 값 중에 0번째 요소의 id와 name이 저장된 값과 같은지 확인합니다. | 
+
+
+## 컨트롤러 테스트 할 부분 생성 및 테스트 관련 작성 소스
+
+```java
+package me.shinsunyoung.springbootdeveloper;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+public class QuizController {
+
+    @GetMapping("/quiz")
+    public ResponseEntity<String> quiz(@RequestParam("code") int code) {
+        switch (code) {
+            case 1:
+                return ResponseEntity.created(null).body("Created!");
+            case 2:
+                return ResponseEntity.badRequest().body("Bad Request!");
+            default:
+                return ResponseEntity.ok().body("OK!");
+        }
+    }
+
+    @PostMapping("/quiz")
+    public ResponseEntity<String> quiz2(@RequestBody Code code) {
+
+        switch (code.value()){
+            case 1:
+                return ResponseEntity.status(403).body("Forbidden!");
+            default:
+                return ResponseEntity.ok().body("OK!");
+        }
+    }
+}
+
+record Code(int value) {}
+
+```
+
+## 테스트 컨트롤러 부분
+
+``` java
+package me.shinsunyoung.springbootdeveloper;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class QuizControllerTest {
+
+    @Autowired
+    protected MockMvc mockMvc;
+
+    @Autowired
+    private WebApplicationContext context;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @BeforeEach
+    public void mockMvcSetup() {
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+    }
+
+    @DisplayName("quiz(): GET /quiz?code=1 이면 응답 코드는 201, 응답 본문은 Created!를 리턴한다.")
+    @Test
+    public void getQuiz() throws Exception {
+        //given
+        final String url = "/quiz";
+
+        //when
+        //final ResultActions result = mockMvc.perform(get(url)).param("code","1"));
+        final ResultActions result = mockMvc.perform(get(url).param("code", "1"));
+
+        //then
+        result.andExpect(status().isCreated())
+                .andExpect(content().string("Created!"));
+
+    }
+
+    @DisplayName("quiz(): GET /quiz?code=2 이면 응답 코드는 400, 응답 본문은 Bad Request!를 리턴한다.")
+    @Test
+    public void getQuiz2() throws Exception {
+
+        //given
+        final String url = "/quiz";
+
+        //when
+        //final ResultActions result = mockMvc.perform(get(url).param("code","2"));
+        final ResultActions result = mockMvc.perform(get(url).param("code", "2"));
+
+        //then
+        result.andExpect(status().isBadRequest())
+                .andExpect(content().string("Bad Request!"));
+    }
+
+    @DisplayName("quiz(): POST /quiz에 요청 본문이 {\"value\":1} 이면 응답 코드는 403, 응답본문은 Forbidden!를 리턴한다.")
+    @Test
+    public void postQuiz13() throws Exception {
+
+        //given
+        final String url = "/quiz";
+
+        //when
+        final ResultActions result = mockMvc.perform(post(url).contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new Code(13))));
+
+        result.andExpect(status().isOk()).andExpect(content().string("OK!"));
+    }
+}
+```
